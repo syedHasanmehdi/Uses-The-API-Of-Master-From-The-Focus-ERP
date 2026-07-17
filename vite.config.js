@@ -6,7 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/focus8API': {
-        target: 'http://172.16.0.237',
+        target: 'http://172.16.1.3',
         changeOrigin: true,
         rewrite: (path) => path,
       },
