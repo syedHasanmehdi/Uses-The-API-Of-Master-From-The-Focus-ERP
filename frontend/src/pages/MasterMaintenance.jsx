@@ -75,7 +75,7 @@ function MasterMaintenance() {
       setTableLoading(true);
       setTableError(null);
 
-      const details = await loadMasterDetails(sessionId, masterType);
+      const details = await loadMasterDetails(sessionId, masterType.iMasterTypeId);
       setTableData(details);
     } catch (err) {
       console.error('Error fetching master details:', err.message);

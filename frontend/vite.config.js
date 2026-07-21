@@ -6,9 +6,13 @@ export default defineConfig({
   server: {
     proxy: {
       '/focus8API': {
-        target: 'http://172.16.1.3',
+        target: 'http://localhost',
         changeOrigin: true,
         rewrite: (path) => path,
+      },
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
       },
     },
   },

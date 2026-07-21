@@ -1,13 +1,22 @@
-import { focusQueryExecuter } from '../utility/focusQueryExecuter';
 import { getBaseUrl } from '../utility/baseapi';
-import { MASTER_TYPES_QUERY, buildMasterDetailsQuery } from './queries';
 
-// Populates the "Master" dropdown. sCaption is the frontend label; each
-// option also carries sModule + sMasterName so we can build the details
-// query once a master is selected.
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
+
+async function getApiData(path, sessionId) {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    headers: { fSessionId: sessionId },
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.message || `HTTP error! status: ${response.status}`);
+  }
+
+  return result.data;
+}
+
 export const loadMasterTypes = async (sessionId) => {
-  const masterTypes = await focusQueryExecuter(sessionId, MASTER_TYPES_QUERY, 'Master Types');
-  console.log("masterTypes", masterTypes);
+  const masterTypes = await getApiData('/masters', sessionId);
   return masterTypes.map((masterType) => ({
     value: masterType.iMasterTypeId,
     label: masterType.sCaption,
@@ -15,12 +24,11 @@ export const loadMasterTypes = async (sessionId) => {
   }));
 };
 
-// Loads iMasterId/sName/sCode for the selected master's table:
-// select iMasterId, sName, sCode from m{sModule}_{sMasterName}
-export const loadMasterDetails = async (sessionId, masterType) => {
-  const query = buildMasterDetailsQuery(masterType.sModule, masterType.sMasterName);
-
-  return focusQueryExecuter(sessionId, query, `Master Details - ${masterType.sCaption}`);
+export const loadMasterDetails = async (sessionId, masterTypeId) => {
+  return getApiData(
+    `/masters/${encodeURIComponent(masterTypeId)}/details`,
+    sessionId
+  );
 };
 
 // Inserts a new record into the selected master's table via the standard Focus Master API:
