@@ -1,61 +1,51 @@
-import { getBaseUrl } from '../utility/baseapi';
-
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || '/api';
 
-async function getApiData(path, sessionId) {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    headers: { fSessionId: sessionId },
-  });
+async function fetchFromApi(path) {
+  const response = await fetch(`${apiBaseUrl}${path}`);
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result.message || `HTTP error! status: ${response.status}`);
+    throw new Error(result.message || 'Request failed');
   }
 
   return result.data;
 }
 
-export const loadMasterTypes = async (sessionId) => {
-  const masterTypes = await getApiData('/masters', sessionId);
-  return masterTypes.map((masterType) => ({
-    value: masterType.iMasterTypeId,
-    label: masterType.sCaption,
-    masterType,
+export async function loadMasterTypes() {
+  const masterTypes = await fetchFromApi('/masters');
+
+  return masterTypes.map((item) => ({
+    value: item.iMasterTypeId,
+    label: item.sCaption,
+    masterType: item,
   }));
-};
+}
 
-export const loadMasterDetails = async (sessionId, masterTypeId) => {
-  return getApiData(
-    `/masters/${encodeURIComponent(masterTypeId)}/details`,
-    sessionId
-  );
-};
+export async function loadMasterDetails(masterTypeId) {
+  return fetchFromApi(`/masters/${masterTypeId}/details`);
+}
 
-// Inserts a new record into the selected master's table via the standard Focus Master API:
-// POST /focus8API/Masters/{sModule}__{sMasterName}/
-export const addMasterRecord = async (sessionId, masterType, sName, sCode) => {
+export async function addMasterRecord(sessionId, masterType, sName, sCode) {
   const masterName = `${masterType.sModule}__${masterType.sMasterName}`;
-  const url = `${getBaseUrl()}/Masters/${masterName}/`;
+  const baseUrl =
+    import.meta.env.MODE === 'production'
+      ? `${window.location.protocol}//${window.location.host}/focus8API`
+      : '/focus8API';
 
-  const response = await fetch(url, {
+  const response = await fetch(`${baseUrl}/Masters/${masterName}/`, {
     method: 'POST',
     headers: {
-      'fSessionId': sessionId,
+      fSessionId: sessionId,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({
-      data: [{
-        sName: sName,
-        sCode: sCode,
-      }],
-    }),
+    body: JSON.stringify({ data: [{ sName, sCode }] }),
   });
 
   const result = await response.json();
-  if (result && result.result === -1) {
-    throw new Error(result.message || 'API error');
+
+  if (result?.result === -1) {
+    throw new Error(result.message || 'Failed to add record');
   }
 
   return result;
-};
-
+}

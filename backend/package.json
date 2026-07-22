@@ -13,6 +13,8 @@
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.6.1",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "mssql": "^12.7.0",
+    "xml2js": "^0.6.2"
   }
 }
