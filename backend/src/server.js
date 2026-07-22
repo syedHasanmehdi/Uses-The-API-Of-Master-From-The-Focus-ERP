@@ -12,7 +12,7 @@ app.use(express.json());
 app.use('/api/masters', masterRoutes);
 
 app.listen(port, () => {
-  console.log(`API running on http://localhost:${port}`);
+  console.log(`API running on Port ${port}`);
 });
 
 const shutdown = async () => {
